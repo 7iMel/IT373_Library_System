@@ -1,8 +1,14 @@
 @extends('layouts.app')
 @section('content')
     <h1>Add a Book</h1>
-    <form method="POST" action="{{ route('books.store') }}">
+    <form method="POST" action="{{ route('books.store') }}" enctype="multipart/form-data">
         @csrf
+        <label>Cover photo</label>
+        <input type="file" name="cover" accept="image/*">
+        @error('cover')
+            <span>{{ $message }}</span>
+        @enderror
+
         <label>Title
             <input type="text" name="title" value="{{ old('title') }}" @error('title') aria-invalid="true" @enderror>
         </label>

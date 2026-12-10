@@ -1,8 +1,20 @@
 @extends('layouts.app')
 @section('content')
     <h1>Edit a Book</h1>
-    <form method="POST" action="{{ route('books.update', $book) }}">
+    <form method="POST" action="{{ route('books.update', $book) }}" enctype="multipart/form-data">
         @csrf
+
+        @if ($book->cover)
+            <img src="{{ asset('storage/' . $book->cover) }}" alt="{{ $book->title }}" width="120">
+        @endif
+
+        <label>New cover photo - leave it empty to keep this one</label>
+        <input type="file" name="cover" accept="image/*">
+        @error('cover')
+            <span>{{ $message }}</span>
+        @enderror
+
+
         @method('PUT')
         <label>Title
             <input type="text" name="title" value="{{ old('title', $book->title) }}"

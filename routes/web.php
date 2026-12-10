@@ -27,3 +27,8 @@ Route::middleware('auth')->group(function () {
         ->except(['destroy']);
     // any other route that changes data goes in here too
 });
+
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::delete('/books/{book}', [BookController::class, 'destroy'])
+        ->name('books.destroy');
+});

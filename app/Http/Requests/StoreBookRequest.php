@@ -27,6 +27,7 @@ class StoreBookRequest extends FormRequest
             'author' => 'required|string|max:255',
             'year'   => 'nullable|integer|min:1000',
             'category_id' => 'nullable|exists:categories,id',
+            'cover' => 'nullable|image|mimes:jpg,jpeg,png|max:2048',
         ];
     }
 }
