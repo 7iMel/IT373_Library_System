@@ -15,6 +15,17 @@
         <ul>
             <li><a href="{{ route('books.index') }}">Books</a></li>
         </ul>
+        @auth
+            <span>Signed in as {{ auth()->user()->name }}</span>
+            <form method="POST" action="{{ route('logout') }}">
+                @csrf
+                <button type="submit">Sign out</button>
+            </form>
+        @else
+            <a href="{{ route('login') }}">Sign in</a>
+            <a href="{{ route('register') }}">Register</a>
+        @endauth
+
     </nav>
     <main class="container">
         @if (session('success'))
