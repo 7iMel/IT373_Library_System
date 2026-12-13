@@ -1,58 +1,98 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Library System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Library System is a Laravel 13 library management application for catalog browsing, loans, reservations, fines, inventory copies, reports, profiles, and admin operations.
 
-## About Laravel
+## Features
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Smart catalog search across title, author, ISBN, and publisher
+- Category and availability filters, sorting, covers, summaries, and availability badges
+- Individual copy inventory with available, borrowed, reserved, lost, damaged, and repair statuses
+- Borrow, return, renew, and overdue loan workflows
+- Reservations, waitlist positions, pickup notifications, and due-date notifications
+- Fine tracking, admin paid/waived actions, favorites, reading history, and recommendations
+- Member and admin profiles with avatar or initials
+- Admin dashboard, member/category/loan/fine management, reports, CSV export, and activity log
+- QR/barcode labels and admin check-in/check-out scanning
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Demo Accounts
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Passwords are:
 
-## Learning Laravel
+| Role | Email | Password |
+| --- | --- | --- |
+| Admin | `admin1@gmail.com` | `admin1password` |
+| User | `user@example.com` | `password` |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Additional demo members use `password`: `mia.santos@example.com`, `ethan.cruz@example.com`, `sofia.reyes@example.com`, `noah.garcia@example.com`, `ava.flores@example.com`, `lucas.mendoza@example.com`, `isabella.torres@example.com`, and `liam.ramos@example.com`.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Requirements
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- PHP 8.3 or newer
+- Composer
+- SQLite
+- XAMPP or another local web server
+- Optional barcode camera/scanner hardware
 
-## Agentic Development
+## Setup
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```powershell
+composer install
+copy .env.example .env
+php artisan key:generate
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Create the SQLite file if it does not exist:
 
-## Contributing
+```powershell
+New-Item database/database.sqlite -ItemType File -Force
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Ensure `.env` contains:
 
-## Code of Conduct
+```env
+APP_NAME="Library System"
+DB_CONNECTION=sqlite
+QUEUE_CONNECTION=database
+SESSION_DRIVER=database
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Run migrations and demo seeders:
 
-## Security Vulnerabilities
+```powershell
+php artisan migrate:fresh --seed
+php artisan storage:link
+php artisan serve
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Open `http://127.0.0.1:8000`.
 
-## License
+## QR and Barcode Labels
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+QR generation uses `chillerlan/php-qrcode` and SVG output, so no GD extension is required:
+
+```bash
+composer require chillerlan/php-qrcode
+```
+
+Open a book's Edit page, find its copy inventory, and select `Print label`.
+
+## Book Covers
+
+The `books.cover` field stores paths relative to `storage/app/public`; fetched images are saved in `storage/app/public/covers/` and served through the `public/storage` link. Cover source images can be placed in `storage/app/cover-sources/` using the book's slug as the filename, such as `frankenstein.jpg`. Slug-matched files take priority over URLs and online sources. You can also set a per-title `file` or direct `url` in `database/data/book_covers.php`; verify the edition and image license before publishing.
+
+Find covers for books without one, or inspect matches without saving:
+
+```powershell
+php artisan books:fetch-covers
+php artisan books:fetch-covers --title="Frankenstein"
+php artisan books:fetch-covers --all
+php artisan books:fetch-covers --dry-run
+```
+
+In the admin book editor, upload a JPG, PNG, or WebP cover (up to 2 MB), or paste a direct image URL and update the book. You can also set the cover credit/license there. To add a cover by hand, put the image in `storage/app/public/covers/` and set the book's existing `cover` field to its relative path, for example `covers/frankenstein.jpg`. Run `php artisan storage:link` to expose public covers.
+
+## Tests
+
+```powershell
+php artisan test
+```

@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Category;
+use Illuminate\Database\Seeder;
 
 class CategorySeeder extends Seeder
 {
@@ -13,8 +12,14 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (['Fiction', 'Reference', 'Filipiniana'] as $name) {
-            Category::create(['name' => $name]);
+        $categories = [
+            'Gothic', 'Romance', 'Adventure', 'Drama', 'Classic', 'Poetry',
+            'Mystery', 'Horror', 'Coming-of-Age', "Children's Fiction",
+            'Fantasy', 'Fairy Tale', 'Sci-Fi', 'Psychological Fiction',
+            'Short Stories', 'Politics & Strategy', 'Philosophy', 'Science',
+        ];
+        foreach ($categories as $name) {
+            Category::firstOrCreate(['name' => $name]);
         }
     }
 }

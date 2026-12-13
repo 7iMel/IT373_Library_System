@@ -1,4 +1,6 @@
 *
 !private/
 !public/
+!cover-sources/
+!cover-sources/.gitkeep
 !.gitignore
